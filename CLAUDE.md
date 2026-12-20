@@ -2,6 +2,19 @@
 
 A math practice web app for a first grader. She uses it on a laptop and on phones. Right now it covers addition, subtraction, mixed problems and multi-step story problems. **Multiplication and division come next.**
 
+**Status (2026-12-20):** live, and she is playing it daily. Next features will come from her progress and feedback. Ask the parent what they've seen; the grown-ups page "Tricky facts" list is a good source.
+
+## First job next session: split into separate files
+
+The parent asked to do this **before any other change**.
+- **New layout:** `index.html` (markup only), `css/styles.css`, and `js/app.js` (plain script, no bundler, no build step). Optionally split `js/` further by game, e.g. `js/games/*.js`.
+- **Watch out:** `sw.js` only does network-first for page navigations. Everything else is cache-first, so split-out CSS/JS would stay stale on her phone after updates. When splitting:
+  - make `sw.js` network-first (with cache fallback) for same-origin `.css`/`.js`, and
+  - add the new files to `CORE`, and
+  - bump `VERSION`.
+- **Update the tests:** `tests/run.mjs` extracts nothing from the HTML, so it should keep working. Re-run `npm test` and `npm run test:live` after deploying.
+- **Claude artifact copy:** if it's kept, republish with `publish_files` listing every file, not just `index.html`.
+
 ## Where it lives
 
 - **Main home: GitHub Pages.** https://khela-pora.github.io/number-nest/
@@ -14,11 +27,11 @@ A math practice web app for a first grader. She uses it on a laptop and on phone
   - Before any `gh` action that creates or pushes, run `gh api user --jq .login` and check it prints `m-nasif`. The CLI label once said m-nasif while the token was really nasif-enosis.
   - This repo's local git config uses the m-nasif no-reply email. The global git email is a work address, so don't commit with it here.
 
-- **Source:** `index.html` in this folder. It is one self-contained file: HTML, CSS and JS with no build step. It loads only the "Baloo 2" font from Google Fonts.
-- **Second copy:** a Claude artifact (good on the laptop; it can't go on a phone home screen) at https://claude.ai/artifact/1RZF4thcGLPUkyDCZWQtWo (slug `036db87c-7187-451f-98e9-5ad277ead214`). It is private to the owner.
+- **Source:** `index.html` in this folder. It is currently one self-contained file (HTML, CSS and JS, no build step); see "First job next session". It loads only the "Baloo 2" font from Google Fonts.
+- **Second copy (optional, currently behind):** a Claude artifact (good on the laptop; it can't go on a phone home screen). It does not have the phone-app files. Updating it is optional; GitHub Pages is what she uses. at https://claude.ai/artifact/1RZF4thcGLPUkyDCZWQtWo (slug `036db87c-7187-451f-98e9-5ad277ead214`). It is private to the owner.
   - After editing, republish with the claude-artifacts `publish_files` tool. Pass the slug and the current version (get it from `get_artifact`). Map `index.html` to `as: "index.html"`.
   - Never create a new artifact for updates, or the link the child uses will change.
-- **Before publishing, run `npm test`** (first time: `npm install`).
+- **Before deploying anywhere, run `npm test`** (first time: `npm install`).
 
 ## Phone app (PWA)
 
