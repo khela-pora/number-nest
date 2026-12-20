@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Nest</title>
+<meta name="claude:search" content="Number Nest is a colorful math practice app for young children learning addition and subtraction. Kids play mini-games: matching partners of ten, popping balloons, feeding a hungry monster cookies, hopping a frog back on a number line, comparing block towers, building fact family houses, balancing a scale, shopping in a toy shop, finding missing numbers and solving multi-step picture story problems. Questions are read aloud, stars unlock stickers, and a grown-ups page shows levels and tricky facts.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#8fd4ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Number Nest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8fd4ff,#0f1736);--card:light-dark(#ffffff,#1c2650);--soft:light-dark(#e6f5ff,#27336a);--ink:light-dark(#18213d,#f2f4ff);--mut:light-dark(#4c5680,#b3bce0);--sun:#ffc93c;--coral:#ff5a5f;--teal:light-dark(#0a8a94,#3fd0d8);--vio:light-dark(#6b4de6,#a996ff);--ok:light-dark(#1d9a4a,#3fcf78);--grass:light-dark(#6cc04a,#2c6e36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+#app{max-width:1100px;margin:0 auto;padding:14px 16px 48px}
+.sub{color:var(--mut);font-size:17px}
+.btn{background:var(--card);border-radius:999px;padding:6px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--coral);color:#fff}
+.btn.icon{padding:0;width:44px;justify-content:center}
+.btn svg{width:24px;height:24px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--sun);color:#2a1d00;font-weight:800;font-size:24px;padding:4px 16px;border-radius:999px;white-space:nowrap}
+.pill svg{width:26px;height:26px}
+.pill.sm{font-size:19px;padding:2px 12px}.pill.sm svg{width:20px;height:20px}
+
+/* home */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px;background:var(--card);border-radius:30px;padding:16px 22px;position:relative;overflow:hidden}
+.hero svg.bird{width:clamp(84px,16vw,140px);height:auto}
+.hero h1{font-size:clamp(36px,7vw,56px);line-height:1.05;font-weight:800}
+@media(max-width:560px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .pill{grid-column:1/-1;justify-self:start}}
+.grp h2{font-size:26px;margin:28px 0 10px;display:flex;align-items:center;gap:10px;line-height:1.2}
+.grp h2::before{content:'';width:20px;height:20px;border-radius:50%;background:var(--c);flex:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.gc{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border-radius:24px;padding:14px;min-height:100px;transition:transform .15s}
+.gc:hover{transform:translateY(-3px)}
+.gc .art{flex:none;width:70px;height:70px;border-radius:22px;background:var(--c);display:grid;place-items:center;font-size:38px}
+.gc b{display:block;font-size:21px;line-height:1.15}
+.gc small{color:var(--mut);font-size:15px;line-height:1.3;display:block;margin-top:2px}
+.gc .lv{font-size:14px;font-weight:700;color:var(--c)}
+.gc.later{opacity:.6;cursor:default}.gc.later:hover{transform:none}
+.stk{display:flex;flex-wrap:wrap;gap:8px;background:var(--card);border-radius:24px;padding:14px;margin-top:10px}
+.st{width:52px;height:52px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:32px}
+.st.lock{font-size:20px;font-weight:800;color:var(--mut);opacity:.6}
+.foot{margin-top:28px;text-align:center}
+
+/* game shell */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{font-size:clamp(21px,4vw,28px);flex:1 1 180px;line-height:1.1}
+.lvchip{background:var(--card);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.prog{display:flex;gap:7px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
+.prog i{width:16px;height:16px;border-radius:50%;background:var(--card);opacity:.7}
+.prog i.on{background:var(--sun);opacity:1}
+.stage{background:var(--card);border-radius:30px;padding:20px 16px;min-height:380px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.q{font-size:clamp(21px,3.6vw,27px);font-weight:700;line-height:1.3;max-width:36ch}
+.q b{color:var(--coral)}
+.eq{font-size:clamp(44px,10vw,76px);font-weight:800;line-height:1.1}
+.mystery{display:inline-grid;place-items:center;width:1.3em;height:1.2em;border-radius:.3em;background:var(--sun);color:#2a1d00;animation:wig 1.6s infinite}
+.chs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ch{min-width:84px;height:84px;padding:0 16px;border-radius:24px;background:var(--soft);font-size:40px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ch.wide{font-size:30px}
+.ch:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ch.right{background:var(--ok);color:#fff;animation:bounce .5s}
+.ch.wrong{background:var(--coral);color:#fff;opacity:.45;animation:shake .4s}
+.fb{min-height:44px;text-align:center;margin-top:14px;font-size:21px;font-weight:700}
+.fb.ok{color:light-dark(#0f6b33,#7df0a9)}
+.hint{display:inline-flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:12px 18px}
+.tfs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tf{display:grid;grid-template-columns:repeat(5,24px);gap:4px;padding:6px;border:3px solid var(--ink);border-radius:10px}
+.tf i{width:24px;height:24px;border-radius:50%;border:2px dashed light-dark(#c7d3e6,#45518a);position:relative}
+.tf i.d1{background:var(--teal);border:0}.tf i.d2{background:var(--sun);border:0}
+.tf i.x{opacity:.35}.tf i.x::after{content:'';position:absolute;inset:-3px 10px;background:var(--coral);transform:rotate(45deg);border-radius:2px}
+.end{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0}
+.end h3{font-size:clamp(34px,7vw,52px);line-height:1.05}
+.end .big svg{width:46px;height:46px;animation:bounce .6s both}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--card);padding:10px 24px;border-radius:999px;font-weight:800;font-size:21px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.cf{position:fixed;top:-40px;font-size:28px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:8}
+
+/* monster */
+.scene{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.mon{width:150px;height:auto}
+.mon .mouth{transform-box:fill-box;transform-origin:center}
+.mon.chomp .mouth{animation:chomp .35s 4}
+.plate{position:relative;display:grid;grid-template-columns:repeat(5,44px);gap:4px;padding:14px;background:var(--soft);border-radius:24px;border:4px solid light-dark(#c7d3e6,#45518a)}
+.ck{font-size:34px;line-height:44px;transition:transform .6s,opacity .6s}
+.ck.eat{transform:translate(-170px,-10px) scale(.2);opacity:0}
+@media(max-width:600px){.ck.eat{transform:translate(0,-170px) scale(.2)}}
+.nap{position:absolute;inset:-4px;border-radius:24px;background:repeating-linear-gradient(45deg,#ff8a8e 0 16px,#fff 16px 32px);display:grid;place-items:center;font-size:56px;font-weight:800;color:var(--ink);transform:scaleY(0);transform-origin:top;transition:transform .5s}
+.nap.on{transform:scaleY(1)}
+
+/* frog */
+.line{position:relative;width:100%;max-width:760px;padding-top:78px}
+.pads{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));position:relative}
+.pads::before{content:'';position:absolute;left:2%;right:2%;top:50%;height:6px;margin-top:-3px;background:var(--teal);border-radius:3px}
+.pad{position:relative;height:54px;margin:0 2px;border-radius:50% 50% 46% 46%;background:var(--grass);color:#fff;font-weight:800;font-size:clamp(16px,3vw,24px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.pad.right{background:var(--ok);outline:4px solid var(--sun)}
+.pad.wrong{background:var(--coral);animation:shake .4s}
+.frog{position:absolute;top:8px;left:calc((var(--i) + .5) / 11 * 100%);translate:-50% 0;font-size:clamp(40px,7vw,56px);line-height:1;transition:left .35s}
+.frog.hop{animation:hop .35s}
+.bub{position:absolute;left:70%;top:-10px;background:var(--sun);color:#2a1d00;border-radius:999px;font-size:20px;font-weight:800;padding:0 9px}
+.bub:empty{display:none}
+
+/* towers */
+.towers{display:flex;gap:clamp(30px,10vw,90px);justify-content:center;align-items:flex-end}
+.tw{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stack{display:flex;flex-direction:column-reverse;gap:2px}
+.cube{display:block;width:calc(var(--s) * 2);height:var(--s);background:var(--c);border-radius:5px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.cube.g5{margin-bottom:6px}
+.towers.show .cube.xt{outline:3px dashed var(--coral);outline-offset:1px;animation:glow .7s infinite alternate}
+.who{font-size:20px;font-weight:700}
+.cnt{font-size:30px;line-height:1}
+
+/* house */
+.house{width:min(100%,470px);display:flex;flex-direction:column;align-items:center}
+.roof{position:relative;width:100%;aspect-ratio:2.3}
+.roof::before{content:'';position:absolute;inset:0;background:var(--coral);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.rt{position:absolute;width:clamp(48px,13vw,62px);height:clamp(48px,13vw,62px);border-radius:50%;background:#fff;color:#18213d;font-size:clamp(24px,6vw,30px);font-weight:800;translate:-50% 0;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.rt:active{transform:translateY(3px)}
+.rt.r0{left:50%;top:20%}.rt.r1{left:33%;top:55%}.rt.r2{left:67%;top:55%}
+.walls{width:90%;background:var(--sun);padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;border-radius:0 0 14px 14px}
+.win{background:var(--card);border-radius:14px;padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:24px;font-weight:800;border:4px solid #8a5a00}
+.slot{width:44px;height:48px;border-radius:10px;border:3px dashed var(--mut);font-size:26px;font-weight:800}
+.slot.sel{border:3px solid var(--coral);background:light-dark(#ffe9ea,#4a2a44)}
+.slot.pre{border-color:transparent}
+.win.ok{background:var(--ok);color:#fff}.win.ok .slot{border-color:transparent;color:#fff}
+.win.shake{animation:shake .4s}
+
+/* balance */
+.scale{position:relative;height:240px;width:min(560px,100%)}
+.post{position:absolute;left:50%;bottom:0;width:16px;height:175px;translate:-50% 0;background:var(--ink);border-radius:8px 8px 0 0}
+.post::after{content:'';position:absolute;left:50%;bottom:0;translate:-50% 0;width:120px;height:16px;border-radius:8px;background:var(--ink)}
+.beam{position:absolute;left:19%;right:19%;top:58px;height:12px;background:var(--ink);border-radius:6px;transform:rotate(var(--t));transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.beam::after{content:'';position:absolute;left:50%;top:-8px;translate:-50% 0;width:24px;height:24px;border-radius:50%;background:var(--sun)}
+.pan{position:absolute;top:6px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;transform:translateX(-50%) rotate(calc(-1 * var(--t)));transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.pan.l{left:0}.pan.r{left:100%}
+.str{display:block;width:3px;height:60px;background:var(--ink)}
+.bowl{min-width:110px;padding:6px 12px 14px;border-radius:0 0 70px 70px;font-size:clamp(22px,4vw,30px);font-weight:800;white-space:nowrap;color:#18213d}
+.l .bowl{background:var(--sun)}.r .bowl{background:var(--teal);color:#fff}
+
+/* shop */
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:580px}
+.toy{background:var(--soft);border-radius:20px;padding:10px 4px;font-size:clamp(36px,8vw,50px);line-height:1.1;transition:transform .3s}
+.toy small{display:block;font-size:15px;font-weight:700;line-height:1.2;margin-top:4px}
+.tag{display:inline-block;background:var(--sun);color:#2a1d00;border-radius:8px;padding:0 8px;font-size:19px;font-weight:800;margin-top:4px}
+.toy.pick{outline:5px solid var(--coral);transform:translateY(-6px)}
+.wallet{display:flex;flex-direction:column;align-items:center;gap:6px;background:light-dark(#fff3d1,#3a3150);border-radius:20px;padding:10px 16px}
+.coins{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:400px}
+.coin{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#f0a800);border:2px solid #c98a00}
+.coin.s{display:inline-block;width:17px;height:17px;vertical-align:-2px;margin-right:4px}
+.tag{white-space:nowrap}
+
+/* story */
+.book{width:100%;max-width:700px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.stp{background:var(--soft);border-radius:20px;padding:10px 18px;font-size:clamp(19px,3.2vw,24px);font-weight:600;line-height:1.35;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.stp.on{opacity:1;transform:none}
+.pics{font-size:28px;line-height:1.25;letter-spacing:2px;margin-top:4px}
+.book:not(.showpics) .pics{display:none}
+.pics .away{opacity:.35;filter:grayscale(1)}
+.pics em{font-style:normal;font-weight:800;color:var(--coral);margin-right:4px}
+.pics em.p{color:var(--ok)}
+
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
+.card{aspect-ratio:3/4;border-radius:18px;background:var(--vio);color:#fff;font-size:clamp(34px,8vw,54px);font-weight:800;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.card .fc{display:none;flex-direction:column;align-items:center;gap:4px;line-height:1}
+.card.up{background:#fff;color:#18213d;animation:flip .25s}
+.card.up .fc{display:flex}.card.up .bk{display:none}
+.card.m{background:var(--ok);color:#fff}
+.mini{display:grid;grid-template-columns:repeat(5,9px);gap:2px}
+.mini i{width:9px;height:9px;border-radius:50%;border:1px solid #b9c4d8}.mini i.on{background:var(--teal);border:0}
+
+/* balloons */
+.sky{position:relative;width:100%;height:min(62vh,500px);border-radius:24px;overflow:hidden;background:linear-gradient(light-dark(#bfe8ff,#18245a),light-dark(#e9f7ff,#2a3a7a))}
+.tgt{display:inline-grid;place-items:center;min-width:1.6em;background:var(--sun);color:#2a1d00!important;border-radius:12px;padding:0 6px}
+.bal{position:absolute;bottom:-130px;width:96px;height:120px;animation:rise var(--d) linear forwards}
+.bal .bb{display:grid;place-items:center;width:96px;height:112px;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;background:var(--c);color:#fff;font-size:24px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset -10px -12px 0 rgba(0,0,0,.12);line-height:1.1;padding:0 4px}
+.bal::after{content:'';position:absolute;left:50%;top:110px;width:2px;height:40px;background:light-dark(#5a6488,#aab3d6)}
+.bal.pop .bb{animation:pop .3s forwards}
+.bal.no .bb{animation:shake .4s;opacity:.55;font-size:19px}
+
+/* grown-ups */
+.panel{background:var(--card);border-radius:24px;padding:18px 20px;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:24px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:600}
+.row input[type=text]{font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--mut);background:var(--soft);color:var(--ink);min-height:44px}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--coral)}
+.lvrow{justify-content:space-between;border-top:1px solid var(--soft);padding-top:8px}
+.lvset{display:flex;gap:6px}
+.lvb{width:44px;height:44px;border-radius:12px;background:var(--soft);font-weight:800;font-size:20px}
+.lvb.on{background:var(--coral);color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--soft);border-radius:12px;padding:4px 12px}
+.fact b{font-size:20px}
+
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes bounce{40%{transform:scale(1.15)}}
+@keyframes wig{50%{transform:rotate(-6deg)}}
+@keyframes chomp{50%{transform:scaleY(2.6)}}
+@keyframes hop{50%{transform:translateY(-30px)}}
+@keyframes glow{to{opacity:.55}}
+@keyframes flip{from{transform:scaleX(0)}}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+@keyframes rise{to{transform:translateY(calc(-1 * var(--h)))}}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*:not(.bal){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main id="app"><p style="font-size:24px;padding:20px">Number Nest is loading…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY='numberNest.v1';
+const DEF={stars:0,lvl:{},missed:{},speak:true,sound:true,name:''};
+let S;
+try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- art ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="#ffb300" stroke="#c77f00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const BIRD='<svg class="bird" viewBox="0 0 130 110" aria-hidden="true"><circle cx="64" cy="50" r="32" fill="#ff5a5f"/><path d="M60 20q-6-12 6-16q-2 8 2 16z" fill="#ff5a5f"/><circle cx="75" cy="42" r="9" fill="#fff"/><circle cx="78" cy="43" r="4.5" fill="#18213d"/><path d="M94 47l18 6-18 7z" fill="#ffc93c"/><path d="M44 56q-18 4-10 20q16-4 22-14z" fill="#d93f45"/><ellipse cx="64" cy="86" rx="56" ry="20" fill="#b07a40"/><path d="M12 80q52 26 104 0M16 90q48 20 96 0M30 72l10 22M50 76l6 22M78 76l-6 22M98 72l-10 22" stroke="#7a4b1f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+const MON='<svg class="mon" viewBox="0 0 140 150" aria-hidden="true"><path d="M32 34l-12-26 24 16zM108 34l12-26-24 16z" fill="#4f35c2"/><path d="M14 146Q6 34 70 20q64 14 56 126z" fill="#6b4de6"/><circle cx="50" cy="62" r="17" fill="#fff"/><circle cx="90" cy="62" r="17" fill="#fff"/><circle cx="55" cy="65" r="8" fill="#18213d"/><circle cx="85" cy="65" r="8" fill="#18213d"/><ellipse class="mouth" cx="70" cy="104" rx="30" ry="9" fill="#18213d"/><path d="M50 97l5 7 5-7M80 97l5 7 5-7" fill="#fff"/></svg>';
+const STICK=['🦄','🐶','🐱','🦋','🌈','🍓','🚀','🐢','🦒','🍩','🐙','🌻','🦊','🐝','🍉','🐳','🦁','🎠','🐼','🌟','🦖','🍭','🐧','🎨','🐨','🦜','🍦','🐬','🏰','👑'];
+
+/* ---------- sound + speech ---------- */
+let ac;
+function tone(seq){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+const sndOK=()=>tone([[660,.12],[880,.2]]),sndNo=()=>tone([[230,.28]]),sndPop=()=>tone([[900,.06],[1300,.08]]),sndWin=()=>tone([[523,.13],[659,.13],[784,.13],[1047,.35]]);
+const spoken=t=>String(t).replace(/<[^>]+>/g,'').replace(/ − /g,' minus ').replace(/ \+ /g,' plus ').replace(/ = /g,' equals ').replace(/(^|\s)\?(?=\s)/g,'$1what number');
+function say(t){if(!S.speak||!t||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(t));u.rate=.88;u.pitch=1.1;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---------- helpers ---------- */
+let G=null,R=null,view='home',timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+function clearTimers(){timers.forEach(clearTimeout);timers=[];if(R&&R.cleanup){R.cleanup();R.cleanup=null}}
+const lvl=()=>S.lvl[G.id]||1;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function fb(html,cls=''){const el=$('#fb');if(el){el.innerHTML=html;el.className='fb '+cls}}
+function prog(){const el=$('#prog');if(el)el.innerHTML=Array.from({length:R.n},(_,i)=>`<i class="${i<R.cnt?'on':''}"></i>`).join('')}
+function numOpts(ans,max=20,k=4){const s=new Set([ans]);for(const x of shuf([ans+1,ans-1,ans+2,ans-2,ans+3,ans-3,ans+10,ans-10])){if(s.size>=k)break;if(x>=0&&x<=Math.max(max,ans+3))s.add(x)}let x=0;while(s.size<k)s.add(x++);return shuf([...s])}
+function dots(a,op,b){const total=op==='+'?a+b:a,n=Math.max(10,Math.ceil(total/10)*10);let fr=[];for(let i=0;i<n;i++){let c='';if(op==='+'){if(i<a)c='d1';else if(i<a+b)c='d2'}else{if(i<a-b)c='d1';else if(i<a)c='d1 x'}(fr[Math.floor(i/10)]??=[]).push(`<i class="${c}"></i>`)}return`<div class="tfs">${fr.map(f=>`<div class="tf">${f.join('')}</div>`).join('')}</div>`}
+function mini(v){return`<span class="mini">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span>`}
+function hint(f){if(f.steps){const[x,o,y]=f.steps[0],r=o==='+'?x+y:x-y;fb(`<div class="hint"><p>Go one step at a time. First: <b>${x} ${o} ${y} = ${r}</b>. Now do the next step!</p>${dots(x,o,y)}</div>`);say(`Go one step at a time. First, ${x} ${o} ${y} = ${r}. Now do the next step.`)}else{fb(`<div class="hint"><p>Let's count the dots: <b>${f.a} ${f.op} ${f.b}</b></p>${dots(f.a,f.op,f.b)}</div>`);say(`Let's count the dots. ${f.a} ${f.op} ${f.b}`)}}
+function miss(f){const k=typeof f==='string'?f:f.key||`${f.a} ${f.op} ${f.b}`;S.missed[k]=(S.missed[k]||0)+1;save()}
+function star(){S.stars++;R.earned++;const sc=$('#sc');if(sc)sc.textContent=S.stars;if(S.stars%10===0&&S.stars/10<=STICK.length)toast(`New sticker! ${STICK[S.stars/10-1]}`);save()}
+const setLv=n=>{S.lvl[G.id]=n;const c=$('#lvc');if(c)c.textContent='Level '+n;save()};
+const CHEER=['Great job!','You got it!','Super!','Awesome!','Yes, that is right!','Math star!','Wonderful!'];
+
+/* ---------- round flow ---------- */
+function startGame(id){clearTimers();hush();G=GAMES.find(g=>g.id===id);if(!G)return home();view='game';R={n:G.n||8,cnt:0,first:true,streak:0,misses:0,earned:0,lock:false};
+  app.innerHTML=`<div class="bar"><button class="btn" data-act="home">‹ Games</button><h2>${G.art} ${G.name}</h2><span class="lvchip" id="lvc">Level ${lvl()}</span><button class="btn icon" data-act="say" aria-label="Read the question again">${SPK}</button><span class="pill sm">${STAR}<span id="sc">${S.stars}</span></span></div><div class="prog" id="prog"></div><div class="stage" id="stage"></div><div class="fb" id="fb" aria-live="polite"></div>`;
+  scrollTo(0,0);prog();if(G.board)G.make($('#stage'));else nextQ()}
+function nextQ(){clearTimers();if(R.cnt>=R.n)return endRound();R.first=true;R.lock=false;fb('');G.make($('#stage'))}
+function good(){sndOK();if(R.first){star();R.streak++;R.misses=0;if(R.streak>=3&&lvl()<3){setLv(lvl()+1);R.streak=0;toast('Level up! Level '+lvl())}}R.cnt++;prog();const c=pick(CHEER);fb(c,'ok');say(c);later(nextQ,1500)}
+function bad(f){sndNo();if(R.first){R.first=false;R.streak=0;R.misses++;if(f)miss(f);if(R.misses>=2&&lvl()>1){setLv(lvl()-1);R.misses=0}}}
+function endRound(){clearTimers();save();sndWin();const n=R.earned;
+  for(let i=0;i<26;i++){const c=document.createElement('span');c.className='cf';c.textContent=pick(['⭐','🎉','✨','🎈']);c.style.left=rnd(0,96)+'vw';c.style.animationDelay=rnd(0,900)+'ms';document.body.append(c);setTimeout(()=>c.remove(),4000)}
+  $('#stage').innerHTML=`<div class="end"><h3>Great job${S.name?', '+esc(S.name):''}!</h3><p class="big">${Array.from({length:Math.min(n,10)},(_,i)=>STAR.replace('<svg',`<svg style="animation-delay:${i*90}ms"`)).join('')}</p><p class="q">You earned ${n} star${n===1?'':'s'}.</p><div class="chs"><button class="btn pri" data-act="again">Play again</button><button class="btn" data-act="home">All games</button></div></div>`;
+  fb('');R.sayText=`Great job! You earned ${n} stars.`;say(R.sayText)}
+function choices(el,ans,list,fact,onRight,onWrong){el.innerHTML=list.map(o=>`<button class="ch" data-v="${o}">${o}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.ch');if(!b||b.disabled||R.lock)return;
+    if(+b.dataset.v===ans){R.lock=true;b.classList.add('right');onRight?onRight():good()}
+    else{b.classList.add('wrong');b.disabled=true;bad(fact);onWrong?onWrong():hint(fact)}}}
+
+/* ================= GAMES ================= */
+
+/* Partners of 10: memory match */
+function mkPartners(st){const L=lvl(),T=L===3?20:10,np=L===1?4:6;
+  const base=L===3?shuf(Array.from({length:10},(_,i)=>i+1)).slice(0,np):L===1?shuf([1,2,3,4,5]).slice(0,np):[0,1,2,3,4,5];
+  const cards=shuf(base.flatMap(n=>[n,T-n]));R.n=np;prog();
+  R.sayText=`Flip two cards. Find partners that make ${T}.`;
+  st.innerHTML=`<p class="q">Flip two cards. Find partners that make <b>${T}</b>!</p><div class="mem">${cards.map((v,i)=>`<button class="card" data-i="${i}" aria-label="Card ${i+1}"><span class="bk">?</span><span class="fc">${v}${L===1?mini(v):''}</span></button>`).join('')}</div>`;
+  say(R.sayText);let open=[],tries=0,busy=false;
+  st.querySelector('.mem').onclick=e=>{const b=e.target.closest('.card');if(!b||busy||b.classList.contains('up'))return;b.classList.add('up');open.push(b);if(open.length<2)return;tries++;
+    const[x,y]=open.map(o=>cards[+o.dataset.i]);
+    if(x+y===T){open.forEach(o=>o.classList.add('m'));open=[];sndPop();star();R.cnt++;prog();fb(`${x} + ${y} = ${T}`,'ok');say(`${x} + ${y} = ${T}`);
+      if(R.cnt===np){if(tries<=np+3&&L<3){setLv(L+1);toast('Level up! Level '+(L+1))}later(endRound,1300)}}
+    else{busy=true;sndNo();fb(`${x} + ${y} = ${x+y}. That is not ${T}.`);later(()=>{open.forEach(o=>o.classList.remove('up'));open=[];busy=false},1200)}}}
+
+/* Balloon Pop */
+function mkBalloon(st){const L=lvl(),M=L<3?10:20,need=6;R.n=need;prog();const t=rnd(L===1?4:5,M);let wrongs=0,ci=0,lastX=-50;
+  const ex=v=>{if(L===1||v===M||Math.random()<.5){const x=v>1?rnd(1,v-1):rnd(0,v);return[x,'+',v-x]}const x=rnd(v+1,M);return[x,'−',x-v]};
+  const cols=['var(--coral)','#f0a800','var(--teal)','var(--vio)','#ff7eb0','#3fa34d'];
+  R.sayText=`Pop every balloon that makes ${t}.`;
+  st.innerHTML=`<p class="q">Pop every balloon that makes <b class="tgt">${t}</b></p><div class="sky" id="sky"></div>`;say(R.sayText);
+  const sky=$('#sky');
+  const spawn=(ahead=0)=>{let v=t;if(Math.random()>.45){do{v=t+pick([-3,-2,-1,1,2,3])}while(v<0||v>M)}const e=ex(v);const b=document.createElement('button');b.className='bal';b.dataset.v=v;b.dataset.e=e.join(' ');
+    b.innerHTML=`<span class="bb">${e.join(' ')}</span>`;let x;do{x=rnd(0,100)}while(Math.abs(x-lastX)<25);lastX=x;b.style.left=`calc((100% - 96px) * ${x/100})`;
+    b.style.setProperty('--c',cols[ci++%cols.length]);b.style.setProperty('--d',(L===1?10:L===2?9:8)+rnd(0,2)+'s');b.style.setProperty('--h',(sky.clientHeight+170)+'px');if(ahead)b.style.animationDelay=`-${ahead}s`;
+    b.addEventListener('animationend',ev=>{if(ev.animationName==='rise')b.remove()});sky.append(b)};
+  spawn(5);spawn(3);spawn(1);const iv=setInterval(()=>spawn(),L===1?1600:1300);R.cleanup=()=>clearInterval(iv);
+  sky.onclick=e=>{const b=e.target.closest('.bal');if(!b||b.classList.contains('pop')||b.classList.contains('no')||R.cnt>=need)return;
+    if(+b.dataset.v===t){b.classList.add('pop');sndPop();star();R.cnt++;prog();later(()=>b.remove(),300);
+      if(R.cnt>=need){clearInterval(iv);if(wrongs<=1&&L<3){setLv(L+1);toast('Level up! Level '+(L+1))}else if(wrongs>=4&&L>1)setLv(L-1);later(endRound,900)}}
+    else{b.classList.add('no');b.querySelector('.bb').textContent=`${b.dataset.e} = ${b.dataset.v}`;sndNo();wrongs++;miss(b.dataset.e);fb(`${b.dataset.e} = ${b.dataset.v}, not ${t}. Keep looking!`)}}}
+
+/* Hungry Monster */
+function mkMonster(st){const L=lvl(),M=[0,6,10,20][L],a=rnd(L===1?3:5,M),b=rnd(1,Math.min(a-1,10)),ans=a-b;
+  R.sayText=`The hungry monster has ${a} cookies. It eats ${b} cookies. How many cookies are left?`;
+  st.innerHTML=`<p class="q" id="mq">The hungry monster has <b>${a}</b> cookies.</p><div class="scene">${MON}<div class="plate">${'<span class="ck">🍪</span>'.repeat(a)}<div class="nap" id="nap">?</div></div></div><div class="chs" id="chs"></div>`;
+  say(R.sayText);const cks=[...st.querySelectorAll('.ck')].slice(a-b),nap=$('#nap');
+  later(()=>{$('#mq').innerHTML=`Chomp! It eats <b>${b}</b> cookies.`;st.querySelector('.mon').classList.add('chomp');cks.forEach((c,i)=>later(()=>c.classList.add('eat'),i*200))},1700);
+  later(()=>{if(L>1)nap.classList.add('on');$('#mq').innerHTML=`It had <b>${a}</b> and ate <b>${b}</b>. How many cookies are left?`;
+    choices($('#chs'),ans,numOpts(ans,M),{a,op:'−',b},()=>{nap.classList.remove('on');good()},()=>{nap.classList.remove('on');hint({a,op:'−',b})})},1700+b*200+900)}
+
+/* Froggy Hops Back */
+function mkFrog(st){const L=lvl();let a,b;if(L===1){a=rnd(3,10);b=rnd(1,Math.min(5,a))}else if(L===2){a=rnd(4,10);b=rnd(1,a)}else{a=rnd(9,20);b=rnd(2,Math.min(10,a))}
+  const lo=Math.max(0,a-10),ans=a-b;
+  R.sayText=`Froggy is on ${a}. Froggy hops back ${b}. Where does Froggy land? Tap the lily pad.`;
+  st.innerHTML=`<p class="q">Froggy is on <b>${a}</b>. Froggy hops back <b>${b}</b>. Where does Froggy land?</p><div class="line"><span class="frog" id="frog" style="--i:${a-lo}">🐸<span class="bub" id="bub"></span></span><div class="pads">${Array.from({length:11},(_,i)=>`<button class="pad" data-v="${lo+i}">${lo+i}</button>`).join('')}</div></div><p class="sub">Tap the lily pad where Froggy lands.</p>`;
+  say(R.sayText);let busy=false;const fr=$('#frog'),bub=$('#bub');
+  const setF=v=>{fr.style.setProperty('--i',v-lo);fr.classList.remove('hop');void fr.offsetWidth;fr.classList.add('hop')};
+  const hops=cb=>{busy=true;for(let i=1;i<=b;i++)later(()=>{setF(a-i);bub.textContent=i;sndPop()},i*550);later(()=>{busy=false;cb&&cb()},b*550+500)};
+  st.querySelector('.pads').onclick=e=>{const p=e.target.closest('.pad');if(!p||busy||R.lock)return;const v=+p.dataset.v;
+    if(v===ans){R.lock=true;p.classList.add('right');hops(good)}
+    else{p.classList.add('wrong');bad({a,op:'−',b});fb('Watch Froggy hop. Count each hop!');say('Watch Froggy hop. Count each hop.');
+      hops(()=>{bub.textContent='';later(()=>{setF(a);p.classList.remove('wrong');fb(`Your turn! Froggy starts on ${a} and hops back ${b}.`)},900)})}}}
+
+/* Who Has More? */
+const PALS=[['Bear','🐻','#b8682f'],['Bunny','🐰','#ff7eb0'],['Fox','🦊','#ff7a1a'],['Panda','🐼','#5a6488'],['Kitty','🐱','#e0a100'],['Lion','🦁','#c98a00'],['Owl','🦉','#8d6e63'],['Pig','🐷','#f06292']];
+function mkMore(st){const L=lvl(),M=L<3?10:20,big=rnd(L===3?9:3,M),small=rnd(L===3?2:1,big-1),d=big-small;
+  const[p,q]=shuf([...PALS]).slice(0,2),fewer=L>1&&Math.random()<.5;
+  const text=fewer?`How many fewer blocks does ${q[0]} have than ${p[0]}?`:`How many more blocks does ${p[0]} have than ${q[0]}?`;
+  const tower=(pal,n,isBig)=>`<div class="tw"><span class="stack" style="--c:${pal[2]}">${Array.from({length:n},(_,i)=>`<i class="cube${i%5===0&&i?' g5':''}${isBig&&i>=small?' xt':''}"></i>`).join('')}</span><span class="who">${pal[1]} ${pal[0]}</span><b class="cnt">${n}</b></div>`;
+  const T=[tower(p,big,true),tower(q,small,false)];if(Math.random()<.5)T.reverse();
+  R.sayText=`${p[0]} has ${big} blocks. ${q[0]} has ${small} blocks. ${text}`;
+  st.innerHTML=`<p class="q">${text}</p><div class="towers" style="--s:${L===3?13:22}px">${T.join('')}</div><div class="chs" id="chs"></div>`;say(R.sayText);
+  const tw=st.querySelector('.towers');
+  choices($('#chs'),d,numOpts(d,M),{a:big,op:'−',b:small},()=>{tw.classList.add('show');good()},()=>{tw.classList.add('show');fb('Match the towers up. Count the extra blocks with the dashed lines!');say('Match the towers up. Count the extra blocks.')})}
+
+/* Fact Family House */
+function mkHouse(st){const L=lvl(),M=L<3?10:20;let a,b;do{a=rnd(1,M-1);b=rnd(1,M-a)}while(a===b||(L===3&&a+b<11)||(L<3&&a+b<4));const c=a+b,fam=[a,b,c].sort((m,n)=>m-n).join();
+  const ops=['+','+','−','−'],W=[0,1,2,3].map(()=>[null,null,null]),pre=[[],[],[],[]],ok=[0,0,0,0];
+  if(L===1){[a,b,c,c].forEach((v,w)=>{W[w][0]=v;pre[w]=[0]})}
+  const first=()=>{for(let w=0;w<4;w++)if(!ok[w])for(let k=0;k<3;k++)if(W[w][k]==null)return{w,k};return null};
+  let sel=first();
+  R.sayText=`Three numbers live in this house: ${a}, ${b} and ${c}. Make two adding facts and two taking away facts.`;
+  st.innerHTML=`<p class="q">Three numbers live in this house: <b>${a}</b>, <b>${b}</b> and <b>${c}</b>. Make 2 adding facts and 2 take-away facts!</p><div class="house"><div class="roof">${[c,a,b].map((v,i)=>`<button class="rt r${i}" data-v="${v}">${v}</button>`).join('')}</div><div class="walls" id="walls"></div></div><p class="sub">Tap a box, then tap a number on the roof.</p>`;
+  const draw=()=>{$('#walls').innerHTML=W.map((r,w)=>`<div class="win${ok[w]?' ok':''}" data-w="${w}">${[0,1,2].map(k=>`<button class="slot${pre[w].includes(k)?' pre':''}${sel&&sel.w===w&&sel.k===k?' sel':''}" data-w="${w}" data-k="${k}" ${ok[w]||pre[w].includes(k)?'disabled':''} aria-label="box">${r[k]??''}</button>${k===0?`<span>${ops[w]}</span>`:k===1?'<span>=</span>':''}`).join('')}</div>`).join('')};
+  draw();say(R.sayText);
+  const check=w=>{const[x,y,z]=W[w],op=ops[w],math=op==='+'?x+y===z:x-y===z,same=[x,y,z].sort((m,n)=>m-n).join()===fam;
+    const dup=W.some((r,i)=>i!==w&&ok[i]&&ops[i]===op&&r[0]===x&&r[1]===y);
+    if(math&&same&&!dup){ok[w]=1;sndPop();sel=first();draw();if(ok.every(Boolean)){R.lock=true;good()}return}
+    bad({a,op:'+',b});sel=null;draw();st.querySelector(`.win[data-w="${w}"]`).classList.add('shake');
+    const msg=dup?'You already made that fact. Try switching the numbers around!':!same?`Use each roof number one time: ${a}, ${b} and ${c}.`:`Hmm, ${x} ${op} ${y} is not ${z}. Try again!`;fb(msg);say(msg);
+    later(()=>{W[w]=W[w].map((v,k)=>pre[w].includes(k)?v:null);sel={w,k:[0,1,2].find(k=>!pre[w].includes(k))};draw()},1000)};
+  st.querySelector('.house').onclick=e=>{if(R.lock)return;const s=e.target.closest('.slot'),t=e.target.closest('.rt');
+    if(s&&!s.disabled){sel={w:+s.dataset.w,k:+s.dataset.k};draw();return}
+    if(t&&sel){sndPop();const w=sel.w;W[w][sel.k]=+t.dataset.v;const nk=[0,1,2].find(k=>W[w][k]==null);if(nk!=null){sel={w,k:nk};draw()}else check(w)}}}
+
+/* Balance Scale */
+function mkBalance(st){const L=lvl(),M=L<3?10:20;
+  const ex=v=>{if(v===M||Math.random()<.5){const x=rnd(0,v);return[x,'+',v-x]}const x=rnd(v+1,M);return[x,'−',x-v]};
+  const val=e=>e[1]==='+'?e[0]+e[2]:e[0]-e[2],str=e=>e.join(' ');
+  let left;if(L===1){const x=rnd(1,8);left=[x,'+',rnd(1,10-x)]}else{const v=rnd(3,M);do{left=ex(v)}while(left[0]===0||left[2]===0)}
+  const lv=val(left);let list;
+  if(L<3)list=numOpts(lv,M).map(n=>({t:String(n),v:n}));
+  else{const m=new Map();let e;do{e=ex(lv)}while(str(e)===str(left));m.set(str(e),lv);
+    for(const v of shuf([lv-1,lv+1,lv-2,lv+2,lv+3,lv-3].filter(v=>v>=0&&v<=M))){if(m.size>=4)break;m.set(str(ex(v)),v)}
+    list=shuf([...m].map(([t,v])=>({t,v})))}
+  R.sayText=`Make both sides the same. What balances ${str(left)}?`;
+  st.innerHTML=`<p class="q">Make both sides the same! What balances <b>${str(left)}</b>?</p><div class="scale"><div class="beam" id="beam" style="--t:-9deg"><div class="pan l"><i class="str"></i><div class="bowl">${str(left)}</div></div><div class="pan r"><i class="str"></i><div class="bowl" id="rb">?</div></div></div><div class="post"></div></div><div class="chs" id="chs">${list.map(o=>`<button class="ch${L===3?' wide':''}" data-v="${o.v}" data-t="${o.t}">${o.t}</button>`).join('')}</div>`;
+  say(R.sayText);const beam=$('#beam'),rb=$('#rb');
+  $('#chs').onclick=e=>{const b=e.target.closest('.ch');if(!b||b.disabled||R.lock)return;const v=+b.dataset.v;rb.textContent=b.dataset.t;beam.style.setProperty('--t',v>lv?'9deg':v<lv?'-9deg':'0deg');
+    if(v===lv){R.lock=true;b.classList.add('right');later(good,800)}
+    else{b.classList.add('wrong');b.disabled=true;bad({a:left[0],op:left[1],b:left[2]});const m=v>lv?'Too heavy! That side went down.':'Too light! That side went up.';fb(`<div class="hint"><p>${m} ${str(left)} is how many?</p>${dots(left[0],left[1],left[2])}</div>`);say(m);
+      later(()=>{rb.textContent='?';beam.style.setProperty('--t','-9deg')},1600)}}}
+
+/* Toy Shop */
+const TOYS=[['teddy bear','🧸'],['ball','⚽'],['robot','🤖'],['kite','🪁'],['race car','🚗'],['dinosaur','🦖'],['drum','🥁'],['yo-yo','🪀'],['puzzle','🧩'],['rocket','🚀'],['unicorn','🦄'],['guitar','🎸']];
+function mkShop(st){const L=lvl(),toys=shuf([...TOYS]).slice(0,4).map(t=>({n:t[0],e:t[1],p:rnd(2,L===1?8:12)})),[t1,t2]=toys;
+  const k=pick(L===1?['left']:L===2?['left','left','need','gift']:['two','left','need','then']);let have,text,ans,fact,picks=[t1];
+  if(k==='left'){have=rnd(t1.p+1,L===1?10:20);ans=have-t1.p;text=`You have <b>${have}</b> coins. You buy the ${t1.n} for <b>${t1.p}</b> coins. How many coins are left?`;fact={a:have,op:'−',b:t1.p}}
+  else if(k==='need'){have=rnd(1,t1.p-1);ans=t1.p-have;text=`You have <b>${have}</b> coins. The ${t1.n} costs <b>${t1.p}</b> coins. How many more coins do you need?`;fact={a:t1.p,op:'−',b:have}}
+  else if(k==='gift'){have=rnd(2,10);const g=rnd(1,Math.min(9,20-have));ans=have+g;picks=[];text=`You have <b>${have}</b> coins. Grandma gives you <b>${g}</b> more coins. How many coins do you have now?`;fact={a:have,op:'+',b:g}}
+  else if(k==='two'){t2.p=Math.min(t2.p,20-t1.p);have=rnd(t1.p+t2.p,20);ans=have-t1.p-t2.p;picks=[t1,t2];text=`You have <b>${have}</b> coins. You buy the ${t1.n} for <b>${t1.p}</b> and the ${t2.n} for <b>${t2.p}</b>. How many coins are left?`;fact={key:`${have} − ${t1.p} − ${t2.p}`,steps:[[have,'−',t1.p],[have-t1.p,'−',t2.p]]}}
+  else{have=rnd(t1.p,15);const g=rnd(2,5);ans=have-t1.p+g;text=`You have <b>${have}</b> coins. You buy the ${t1.n} for <b>${t1.p}</b>. Then you help at home and earn <b>${g}</b> more coins. How many coins do you have now?`;fact={key:`${have} − ${t1.p} + ${g}`,steps:[[have,'−',t1.p],[have-t1.p,'+',g]]}}
+  R.sayText=text;
+  st.innerHTML=`<div class="shelf">${toys.map(t=>`<div class="toy${picks.includes(t)?' pick':''}">${t.e}<small>${t.n}</small><span class="tag" aria-label="${t.p} coins"><i class="coin s"></i>${t.p}</span></div>`).join('')}</div><div class="wallet"><b>Your coins: ${have}</b><div class="coins">${'<i class="coin"></i>'.repeat(have)}</div></div><p class="q">${text}</p><div class="chs" id="chs"></div>`;
+  say(text);choices($('#chs'),ans,numOpts(ans,20),fact)}
+
+/* Missing Number */
+function mkMissing(st){const L=lvl(),M=L<3?10:20,f=pick(L===1?['a+?','?+b']:['a+?','?+b','c-?','?-b']),a=rnd(1,M-1),b=rnd(1,M-a),c=a+b;let eq,ans,fact;
+  if(f==='a+?'){eq=`${a} + ? = ${c}`;ans=b;fact={a,op:'+',b}}
+  else if(f==='?+b'){eq=`? + ${b} = ${c}`;ans=a;fact={a,op:'+',b}}
+  else if(f==='c-?'){eq=`${c} − ? = ${a}`;ans=b;fact={a:c,op:'−',b}}
+  else{eq=`? − ${b} = ${a}`;ans=c;fact={a:c,op:'−',b}}
+  R.sayText=`Find the hiding number. ${eq}`;
+  st.innerHTML=`<p class="q">Detective time! Find the hiding number.</p><div class="eq">${eq.replace('?','<span class="mystery">?</span>')}</div><div class="chs" id="chs"></div>`;
+  say(R.sayText);choices($('#chs'),ans,numOpts(ans,M),fact)}
+
+/* Story Time: multi-step word problems */
+const STORIES=[
+ {e:'🐦',start:'{n} birds are sitting in a tall tree.',add:['{n} more birds fly in to join them.','{n} birds come back from the lake.'],sub:['{n} birds fly away to find worms.','A noisy truck scares {n} birds away!'],q:'How many birds are in the tree now?'},
+ {e:'🧒',start:'{n} kids are riding the school bus.',add:['At the library stop, {n} kids climb on.','At the next stop, {n} more kids get on.'],sub:['At the park stop, {n} kids hop off.','At the corner, {n} kids get off.'],q:'How many kids are on the bus now?'},
+ {e:'🪙',start:'Captain Pip has {n} gold coins in a treasure chest.',add:['Pip digs up {n} more coins on the beach.','A friendly mermaid gives Pip {n} shiny coins.'],sub:['A sneaky parrot steals {n} coins!','Pip spends {n} coins on a new treasure map.'],q:'How many coins are in the chest now?'},
+ {e:'👽',start:'{n} aliens are zooming along in a spaceship.',add:['{n} more aliens beam up from the moon.','The ship picks up {n} aliens from Mars.'],sub:['{n} aliens beam down to explore a crater.','{n} aliens float out for a space walk.'],q:'How many aliens are in the spaceship now?'},
+ {e:'🐸',start:'{n} frogs are sitting on lily pads.',add:['{n} more frogs hop up onto the pads.','Ribbit! {n} frogs climb out of the water.'],sub:['Splash! {n} frogs jump into the pond.','{n} frogs hop away to catch flies.'],q:'How many frogs are on the lily pads now?'},
+ {e:'🧁',start:'Mom bakes {n} cupcakes for a party.',add:['Grandpa brings {n} more cupcakes.','Mom bakes {n} more cupcakes.'],sub:['The guests eat {n} cupcakes. Yum!','The dog sneaks {n} cupcakes off the table!'],q:'How many cupcakes are there now?'},
+ {e:'🥚',start:'A mother dragon has {n} eggs in her nest.',add:['She finds {n} more eggs and carries them home.','She lays {n} new eggs.'],sub:['Crack! {n} eggs hatch and the baby dragons fly off.','{n} eggs roll away down the hill!'],q:'How many eggs are in the nest now?'},
+ {e:'🎈',start:'There are {n} balloons at the birthday party.',add:['Dad blows up {n} more balloons.','A clown brings {n} more balloons.'],sub:['Pop! Pop! {n} balloons burst.','{n} balloons float up into the sky.'],q:'How many balloons are there now?'},
+ {e:'🐞',start:'{n} ladybugs are resting on a big leaf.',add:['{n} more ladybugs land on the leaf.','{n} ladybugs crawl up to join them.'],sub:['The wind blows, and {n} ladybugs fly off.','{n} ladybugs crawl away to a flower.'],q:'How many ladybugs are on the leaf now?'},
+ {e:'🍌',start:'A monkey has {n} bananas.',add:['Its friend shares {n} more bananas.','The monkey picks {n} more bananas from a tree.'],sub:['The monkey gobbles up {n} bananas.','The monkey gives {n} bananas to its baby.'],q:'How many bananas does the monkey have now?'},
+ {e:'🦆',start:'{n} ducks are swimming in the pond.',add:['{n} ducklings paddle over to join them.','{n} more ducks fly down and land with a splash.'],sub:['{n} ducks waddle out for a nap.','{n} ducks fly off to another pond.'],q:'How many ducks are in the pond now?'},
+ {e:'🐧',start:'{n} penguins are standing on an iceberg.',add:['{n} more penguins slide up onto the ice.','{n} penguins pop out of the water and climb up.'],sub:['Splash! {n} penguins dive in to catch fish.','{n} penguins waddle off to their babies.'],q:'How many penguins are on the iceberg now?'},
+ {e:'🧑',start:'{n} people are riding in an elevator.',add:['On floor 2, {n} people get in.','On floor 4, {n} more people step in.'],sub:['On floor 3, {n} people get out.','On floor 5, {n} people step out.'],q:'How many people are in the elevator now?'},
+ {e:'🐟',start:'{n} fish swim in a fish tank.',add:['You buy {n} new fish for the tank.','{n} baby fish are born!'],sub:['{n} fish move to a bigger tank.','{n} fish swim out through a tunnel to the pond.'],q:'How many fish are in the tank now?'},
+];
+function mkStory(st){const L=lvl(),M=L===1?10:20,T=pick(STORIES),nCh=L===3?3:2,big=L===1?4:8;
+  let cur=rnd(L===1?3:6,L===1?7:14);const start=cur,steps=[],signs=shuf(nCh===2?['+','−']:['+','−',pick(['+','−'])]);
+  for(let s of signs){if(s==='+'&&M-cur<1)s='−';if(s==='−'&&cur<=1)s='+';const k=s==='+'?rnd(1,Math.min(big,M-cur)):rnd(1,Math.min(big,cur-1));steps.push([cur,s,k]);cur=s==='+'?cur+k:cur-k}
+  const ans=cur,used=new Set();const line=arr=>{let t;do{t=pick(arr)}while(used.has(t)&&arr.some(x=>!used.has(x)));used.add(t);return t};
+  const rows=[{t:T.start.replace('{n}',`<b>${start}</b>`),p:T.e.repeat(start)}].concat(steps.map(([,s,k])=>({t:line(s==='+'?T.add:T.sub).replace('{n}',`<b>${k}</b>`),p:s==='+'?`<em class="p">+</em>${T.e.repeat(k)}`:`<em>−</em><span class="away">${T.e.repeat(k)}</span>`})));
+  const fact={key:steps.map(([x,s,k],i)=>(i?'':x+' ')+s+' '+k).join(' '),steps};
+  R.sayText=rows.map(r=>r.t).join(' ')+' '+T.q;
+  st.innerHTML=`<div class="book${L===1?' showpics':''}" id="book">${rows.map(r=>`<div class="stp">${r.t}<div class="pics">${r.p}</div></div>`).join('')}<div class="stp"><b>${T.q}</b></div></div><div class="chs" id="chs"></div>`;
+  say(R.sayText);const ps=[...st.querySelectorAll('.stp')];
+  ps.forEach((p,i)=>later(()=>p.classList.add('on'),300+i*1700));
+  later(()=>choices($('#chs'),ans,numOpts(ans,M),fact,null,()=>{$('#book').classList.add('showpics');hint(fact)}),300+(ps.length-1)*1700+400)}
+
+const GROUPS=[['add','Adding','teal'],['sub','Taking away','coral'],['mix','Mix it up','vio'],['story','Story problems','sun']];
+const GAMES=[
+ {id:'partners',g:'add',name:'Partners of 10',blurb:'Flip cards and match numbers that make 10.',art:'🃏',board:true,make:mkPartners},
+ {id:'balloon',g:'add',name:'Balloon Pop',blurb:'Pop every balloon that makes the magic number.',art:'🎈',board:true,make:mkBalloon},
+ {id:'monster',g:'sub',name:'Hungry Monster',blurb:'The monster eats cookies. How many are left?',art:'🍪',make:mkMonster},
+ {id:'frog',g:'sub',name:'Froggy Hops Back',blurb:'Hop back on the number line to take away.',art:'🐸',make:mkFrog},
+ {id:'more',g:'sub',name:'Who Has More?',blurb:'Compare block towers and find the difference.',art:'🧱',make:mkMore},
+ {id:'house',g:'mix',name:'Fact Family House',blurb:'Three numbers, four facts. Fill every window.',art:'🏠',make:mkHouse,n:4},
+ {id:'balance',g:'mix',name:'Balance Scale',blurb:'Find what makes both sides the same.',art:'⚖️',make:mkBalance},
+ {id:'shop',g:'mix',name:'Toy Shop',blurb:'Spend your coins and work out what is left.',art:'🧸',make:mkShop},
+ {id:'missing',g:'mix',name:'Missing Number',blurb:'Be a detective and find the hiding number.',art:'🔍',make:mkMissing},
+ {id:'story',g:'story',name:'Story Time',blurb:'Birds, pirates, aliens and dragons. Solve them step by step.',art:'📖',make:mkStory,n:6},
+];
+
+/* ---------- screens ---------- */
+function home(){clearTimers();hush();view='home';G=null;R=null;const nSt=Math.min(STICK.length,Math.floor(S.stars/10));
+  app.innerHTML=`<header class="hero">${BIRD}<div><h1>Number Nest</h1><p class="sub">${S.name?`Hi ${esc(S.name)}!`:'Hi there!'} Pick a game to play.</p></div><span class="pill">${STAR}<span id="sc">${S.stars}</span></span></header>
+  ${GROUPS.map(([g,t,c])=>`<section class="grp" style="--c:var(--${c})"><h2>${t}</h2><div class="cards">${GAMES.filter(x=>x.g===g).map(x=>`<button class="gc" data-game="${x.id}"><span class="art">${x.art}</span><span><b>${x.name}</b><small>${x.blurb}</small><span class="lv">Level ${S.lvl[x.id]||1}</span></span></button>`).join('')}</div></section>`).join('')}
+  <section class="grp" style="--c:var(--mut)"><h2>Coming later</h2><div class="cards"><div class="gc later"><span class="art">🍎</span><span><b>Equal Groups</b><small>Baskets of apples for times tables.</small></span></div><div class="gc later"><span class="art">🍬</span><span><b>Fair Share</b><small>Share candies equally to learn dividing.</small></span></div></div></section>
+  <section class="grp" style="--c:var(--sun)"><h2>Sticker book</h2><p class="sub">Every 10 stars unlocks a sticker. ${nSt<STICK.length?`${10-S.stars%10} more star${10-S.stars%10===1?'':'s'} to the next one!`:'You collected them all!'}</p><div class="stk">${STICK.map((s,i)=>i<nSt?`<span class="st">${s}</span>`:'<span class="st lock">?</span>').join('')}</div></section>
+  <p class="foot"><button class="btn" data-act="grown">For grown-ups</button></p>`;scrollTo(0,0)}
+
+function grown(){clearTimers();hush();view='parent';G=null;R=null;const miss=Object.entries(S.missed).sort((a,b)=>b[1]-a[1]).slice(0,30);
+  app.innerHTML=`<div class="bar"><button class="btn" data-act="home">‹ Games</button><h2>For grown-ups</h2></div>
+  <div class="panel"><h3>Settings</h3><label class="row">Child's name <input type="text" id="nm" value="${esc(S.name)}" maxlength="20" autocomplete="off"></label>
+  <label class="row"><input type="checkbox" id="spk" ${S.speak?'checked':''}> Read questions aloud</label><label class="row"><input type="checkbox" id="snd" ${S.sound?'checked':''}> Sound effects</label></div>
+  <div class="panel"><h3>Levels</h3><p class="sub">Levels change on their own: 3 right in a row moves up, 2 misses moves down. You can also set them here. Level 1 uses numbers to 10 with pictures, level 2 adds harder question types, level 3 goes to 20.</p>
+  ${GAMES.map(g=>`<div class="row lvrow"><span>${g.art} ${g.name}</span><span class="lvset">${[1,2,3].map(n=>`<button class="lvb${(S.lvl[g.id]||1)===n?' on':''}" data-act="setlv" data-g="${g.id}" data-n="${n}" aria-label="${g.name} level ${n}">${n}</button>`).join('')}</span></div>`).join('')}</div>
+  <div class="panel"><h3>Tricky facts</h3>${miss.length?`<p class="sub">Missed on the first try, most-missed first. Practise these with fingers, dots or a number line.</p><div class="facts">${miss.map(([k,v])=>`<span class="fact"><b>${esc(k)}</b> · missed ${v} time${v>1?'s':''}</span>`).join('')}</div>`:'<p class="sub">Nothing missed yet. Play a few games and check back.</p>'}</div>
+  <div class="panel"><h3>Put it on the home screen</h3><p>Open Number Nest in the phone's browser. On iPhone, tap the Share button, then <b>Add to Home Screen</b>. On Android, tap the ⋮ menu in Chrome, then <b>Add to Home screen</b> or <b>Install app</b>. After the first visit it also works without internet.</p></div>
+  <div class="panel"><h3>Progress</h3><p>${S.stars} stars earned and ${Math.min(STICK.length,Math.floor(S.stars/10))} stickers unlocked. Progress is saved in this browser only, so a phone and a laptop each keep their own.</p><div class="row" id="rc"><button class="btn" data-act="reset">Reset all progress</button></div></div>`;
+  $('#nm').oninput=e=>{S.name=e.target.value.trim();save()};$('#spk').onchange=e=>{S.speak=e.target.checked;save()};$('#snd').onchange=e=>{S.sound=e.target.checked;save()};scrollTo(0,0)}
+
+app.addEventListener('click',e=>{const g=e.target.closest('[data-game]');if(g)return startGame(g.dataset.game);const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='home')home();else if(a==='again')startGame(G.id);else if(a==='say')say(R&&R.sayText);else if(a==='grown')grown();
+  else if(a==='setlv'){S.lvl[t.dataset.g]=+t.dataset.n;save();t.parentNode.querySelectorAll('.lvb').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(a==='reset'){$('#rc').innerHTML='<b>Erase all stars, stickers, levels and tricky facts?</b><button class="btn pri" data-act="reset2">Yes, reset</button><button class="btn" data-act="grown">Cancel</button>'}
+  else if(a==='reset2'){const keep={name:S.name,speak:S.speak,sound:S.sound};S={...DEF,...keep,lvl:{},missed:{}};save();grown();toast('Progress reset')}});
+
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({view,game:G?G.id:null}));
+const boot=d=>{d=d||{};if(d.view==='game'&&GAMES.some(g=>g.id===d.game))startGame(d.game);else if(d.view==='parent')grown();else home()};
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!hot)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
