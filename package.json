@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node tests/run.mjs",
-    "test:headed": "node tests/run.mjs --headed"
+    "test:headed": "node tests/run.mjs --headed",
+    "test:live": "node tests/check-live.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

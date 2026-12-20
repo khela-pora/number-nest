@@ -4,11 +4,32 @@ A math practice web app for a first grader. She uses it on a laptop and on phone
 
 ## Where it lives
 
+- **Main home: GitHub Pages.** https://khela-pora.github.io/number-nest/
+  - Repo: https://github.com/khela-pora/number-nest (public, branch `main`, served from the root).
+  - This is the address installed on her phone with Add to Home Screen.
+  - **To deploy:** run `npm test`, commit, `git push`, wait about a minute for Pages, then run `npm run test:live`.
+- **GitHub account rules:**
+  - Repos belong in the **khela-pora** org, pushed as **m-nasif** (personal).
+  - **Never use the work account nasif-enosis.**
+  - Before any `gh` action that creates or pushes, run `gh api user --jq .login` and check it prints `m-nasif`. The CLI label once said m-nasif while the token was really nasif-enosis.
+  - This repo's local git config uses the m-nasif no-reply email. The global git email is a work address, so don't commit with it here.
+
 - **Source:** `index.html` in this folder. It is one self-contained file: HTML, CSS and JS with no build step. It loads only the "Baloo 2" font from Google Fonts.
-- **Live copy:** a Claude artifact at https://claude.ai/artifact/1RZF4thcGLPUkyDCZWQtWo (slug `036db87c-7187-451f-98e9-5ad277ead214`). It is private to the owner.
+- **Second copy:** a Claude artifact (good on the laptop; it can't go on a phone home screen) at https://claude.ai/artifact/1RZF4thcGLPUkyDCZWQtWo (slug `036db87c-7187-451f-98e9-5ad277ead214`). It is private to the owner.
   - After editing, republish with the claude-artifacts `publish_files` tool. Pass the slug and the current version (get it from `get_artifact`). Map `index.html` to `as: "index.html"`.
   - Never create a new artifact for updates, or the link the child uses will change.
 - **Before publishing, run `npm test`** (first time: `npm install`).
+
+## Phone app (PWA)
+
+- **`manifest.webmanifest` and `icons/`** give the app its name, the bird icon, and a full-screen launch.
+  - `tools/make-icons.mjs` redraws the icons.
+- **`sw.js`** is the offline helper:
+  - It tries the network first for the page and falls back to the saved copy.
+  - Icons and fonts are cache-first.
+  - **Bump `VERSION` in sw.js** when icons or the manifest change.
+- **Registration:** `index.html` registers `sw.js` only on https and outside the claude.ai frame (where `window.claude.hot` is absent).
+- **Saved progress is separate per web address and per device.**
 
 ## Testing
 
@@ -26,6 +47,7 @@ A math practice web app for a first grader. She uses it on a laptop and on phone
   - Every round reaches the "Great job" screen and earns stars.
   - Nothing scrolls sideways on a phone.
   - On the home and grown-ups pages: the name and manual levels are remembered, and reset keeps the name.
+- **`tests/check-live.mjs`** (`npm run test:live`) checks the deployed site: it loads, the manifest and icons load, the offline helper runs, and it reloads and starts a game offline.
 - **Commands:**
   - `npm test` runs headless.
   - `npm run test:headed` lets you watch it play.
